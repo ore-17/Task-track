@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "674578732141",
+    "project_id": "basichabitcheck",
+    "storage_bucket": "basichabitcheck.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:674578732141:android:d905f9191584db54541b64",
+        "android_client_info": {
+          "package_name": "com.example.flutter_web"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCswy8WaDEfetGgbt7vIiCNSvu5VG1kHb8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
