@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../services/auth_service.dart';
+
+final _authService = AuthService();
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -37,6 +40,27 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         backgroundColor: const Color(0xFF9AA488),
         title: const Text('Habitual'),
+        actions: [
+          IconButton(
+            tooltip: 'Logout',
+            icon: const Icon(Icons.logout),
+            onPressed: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              try {
+                await _authService.signOut();
+                if (!mounted) return;
+                messenger.showSnackBar(
+                  const SnackBar(content: Text('Signed out')),
+                );
+              } catch (e) {
+                if (!mounted) return;
+                messenger.showSnackBar(
+                  SnackBar(content: Text('Sign out failed: $e')),
+                );
+              }
+            },
+          ),
+        ],
       ),
       body: Center(
         child: Column(
