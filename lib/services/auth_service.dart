@@ -20,7 +20,11 @@ class AuthService {
       );
       return result.user;
     } on FirebaseAuthException catch (e) {
-      throw Exception(e.message);
+      // Preserve the error code for better error handling
+      throw Exception('${e.code}: ${e.message ?? e.toString()}');
+    } catch (e) {
+      // Handle any other errors
+      throw Exception(e.toString());
     }
   }
 
@@ -36,7 +40,11 @@ class AuthService {
       );
       return result.user;
     } on FirebaseAuthException catch (e) {
-      throw Exception(e.message);
+      // Preserve the error code for better error handling
+      throw Exception('${e.code}: ${e.message ?? e.toString()}');
+    } catch (e) {
+      // Handle any other errors
+      throw Exception(e.toString());
     }
   }
 

@@ -1,0 +1,523 @@
+import 'package:flutter/material.dart';
+// Removed unused cloud_firestore import
+import '../models/habit_model.dart';
+import '../services/habit_service.dart';
+
+class HabitsScreen extends StatefulWidget {
+  const HabitsScreen({super.key});
+
+  @override
+  State<HabitsScreen> createState() => _HabitsScreenState();
+}
+
+class _HabitsScreenState extends State<HabitsScreen> {
+  final HabitService _habitService = HabitService();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            const Color(0xFF1A1F24),
+            const Color(0xFF0F1419),
+          ],
+        ),
+      ),
+      child: SafeArea(
+        child: Column(
+          children: [
+            // App Bar
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'My Habits',
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  FloatingActionButton(
+                    mini: true,
+                    onPressed: () => _showAddHabitDialog(context),
+                    backgroundColor: const Color(0xFF6C8EFF),
+                    child: const Icon(Icons.add, color: Colors.white),
+                  ),
+                ],
+              ),
+            ),
+
+            // Habits List
+            Expanded(
+              child: StreamBuilder<List<HabitModel>>(
+                stream: _habitService.getHabits(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF6C8EFF)),
+                      ),
+                    );
+                  }
+
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: Text(
+                        'Error: ${snapshot.error}',
+                        style: const TextStyle(color: Colors.white70),
+                      ),
+                    );
+                  }
+
+                  final habits = snapshot.data ?? [];
+
+                  if (habits.isEmpty) {
+                    return Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.add_task_rounded,
+                            size: 80,
+                            color: Colors.white.withAlpha((0.3 * 255).round()),
+                          ),
+                          const SizedBox(height: 24),
+                          Text(
+                            'No habits yet',
+                            style: TextStyle(
+                                color: Colors.white.withAlpha((0.7 * 255).round()),
+                              fontSize: 20,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Tap + to create your first habit',
+                            style: TextStyle(
+                                color: Colors.white.withAlpha((0.5 * 255).round()),
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+
+                  return ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    itemCount: habits.length,
+                    itemBuilder: (context, index) {
+                      final habit = habits[index];
+                      return _buildHabitCard(habit);
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHabitCard(HabitModel habit) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+          color: Colors.white.withAlpha((0.05 * 255).round()),
+        borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+            color: Colors.white.withAlpha((0.1 * 255).round()),
+          ),
+      ),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        leading: Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+              color: const Color(0xFF6C8EFF).withAlpha((0.2 * 255).round()),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Icon(
+            Icons.task_alt_rounded,
+            color: Color(0xFF6C8EFF),
+            size: 24,
+          ),
+        ),
+        title: Text(
+          habit.name,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Icon(
+                  Icons.local_fire_department_rounded,
+                  size: 14,
+                  color: const Color(0xFFFF6B6B),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  'Streak: ${habit.streak} days',
+                      style: TextStyle(
+                      color: Colors.white.withAlpha((0.6 * 255).round()),
+                      fontSize: 12,
+                    ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  _getFrequencyText(habit.frequency),
+                      style: TextStyle(
+                    color: Colors.white.withAlpha((0.5 * 255).round()),
+                      fontSize: 12,
+                    ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        trailing: PopupMenuButton<String>(
+            icon: Icon(Icons.more_vert, color: Colors.white.withAlpha((0.6 * 255).round())),
+          color: const Color(0xFF1A1F24),
+          onSelected: (value) async {
+            if (value == 'edit') {
+              _showEditHabitDialog(context, habit);
+            } else if (value == 'delete') {
+              final confirm = await showDialog<bool>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  backgroundColor: const Color(0xFF1A1F24),
+                  title: const Text(
+                    'Delete Habit?',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                  content: Text(
+                    'Are you sure you want to delete "${habit.name}"?',
+                    style: const TextStyle(color: Colors.white70),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: const Text(
+                        'Cancel',
+                        style: TextStyle(color: Colors.white70),
+                      ),
+                    ),
+                    ElevatedButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.redAccent,
+                      ),
+                      child: const Text('Delete'),
+                    ),
+                  ],
+                ),
+              );
+              if (confirm == true && habit.id != null) {
+                await _habitService.deleteHabit(habit.id!);
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Habit deleted'),
+                    backgroundColor: Color(0xFF6C8EFF),
+                  ),
+                );
+              }
+            }
+          },
+          itemBuilder: (context) => [
+            const PopupMenuItem(
+              value: 'edit',
+              child: Row(
+                children: [
+                  Icon(Icons.edit, color: Colors.white70, size: 20),
+                  SizedBox(width: 12),
+                  Text('Edit', style: TextStyle(color: Colors.white70)),
+                ],
+              ),
+            ),
+            const PopupMenuItem(
+              value: 'delete',
+              child: Row(
+                children: [
+                  Icon(Icons.delete, color: Colors.redAccent, size: 20),
+                  SizedBox(width: 12),
+                  Text('Delete', style: TextStyle(color: Colors.redAccent)),
+                ],
+              ),
+            ),
+          ],
+        ),
+        onTap: () => _showEditHabitDialog(context, habit),
+      ),
+    );
+  }
+
+  void _showAddHabitDialog(BuildContext context) {
+    _showHabitDialog(context, null);
+  }
+
+  void _showEditHabitDialog(BuildContext context, HabitModel habit) {
+    _showHabitDialog(context, habit);
+  }
+
+  void _showHabitDialog(BuildContext context, HabitModel? existingHabit) {
+    final nameController = TextEditingController(text: existingHabit?.name ?? '');
+    HabitFrequency selectedFrequency = existingHabit?.frequency ?? HabitFrequency.daily;
+    List<int> selectedCustomDays = List.from(existingHabit?.customDays ?? []);
+
+    showDialog(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          backgroundColor: const Color(0xFF1A1F24),
+          title: Text(
+            existingHabit == null ? 'Create Habit' : 'Edit Habit',
+            style: const TextStyle(color: Colors.white),
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: nameController,
+                  style: const TextStyle(color: Colors.white),
+                  decoration: InputDecoration(
+                    labelText: 'Habit Name',
+                    labelStyle: const TextStyle(color: Colors.white70),
+                    filled: true,
+                      fillColor: Colors.white.withAlpha((0.1 * 255).round()),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: Colors.white.withAlpha((0.3 * 255).round())),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: Colors.white.withAlpha((0.3 * 255).round())),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Color(0xFF6C8EFF), width: 2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'Frequency',
+                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500),
+                ),
+                const SizedBox(height: 12),
+                // Frequency Options
+                _buildFrequencyOption(
+                  context,
+                  'Daily',
+                  HabitFrequency.daily,
+                  selectedFrequency,
+                  () => setDialogState(() => selectedFrequency = HabitFrequency.daily),
+                ),
+                _buildFrequencyOption(
+                  context,
+                  'Weekly',
+                  HabitFrequency.weekly,
+                  selectedFrequency,
+                  () => setDialogState(() => selectedFrequency = HabitFrequency.weekly),
+                ),
+                _buildFrequencyOption(
+                  context,
+                  'Custom',
+                  HabitFrequency.custom,
+                  selectedFrequency,
+                  () => setDialogState(() => selectedFrequency = HabitFrequency.custom),
+                ),
+                // Custom Days Selector
+                if (selectedFrequency == HabitFrequency.custom) ...[
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Select Days',
+                    style: TextStyle(color: Colors.white70, fontSize: 14),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'
+                    ].asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final day = entry.value;
+                      final isSelected = selectedCustomDays.contains(index);
+                      return GestureDetector(
+                        onTap: () {
+                          setDialogState(() {
+                            if (isSelected) {
+                              selectedCustomDays.remove(index);
+                            } else {
+                              selectedCustomDays.add(index);
+                            }
+                          });
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          decoration: BoxDecoration(
+                              color: isSelected
+                                ? const Color(0xFF6C8EFF).withAlpha((0.3 * 255).round())
+                                : Colors.white.withAlpha((0.1 * 255).round()),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: isSelected
+                                  ? const Color(0xFF6C8EFF)
+                                  : Colors.white.withAlpha((0.3 * 255).round()),
+                            ),
+                          ),
+                              child: Text(
+                              day,
+                              style: TextStyle(
+                                color: isSelected ? Colors.white : Colors.white.withAlpha((0.6 * 255).round()),
+                                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                              ),
+                            ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel', style: TextStyle(color: Colors.white70)),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                final name = nameController.text.trim();
+                if (name.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Please enter a habit name'),
+                      backgroundColor: Colors.redAccent,
+                    ),
+                  );
+                  return;
+                }
+
+                if (selectedFrequency == HabitFrequency.custom && selectedCustomDays.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Please select at least one day'),
+                      backgroundColor: Colors.redAccent,
+                    ),
+                  );
+                  return;
+                }
+
+                final habit = HabitModel(
+                  id: existingHabit?.id,
+                  name: name,
+                  frequency: selectedFrequency,
+                  customDays: selectedCustomDays,
+                  streak: existingHabit?.streak ?? 0,
+                  createdAt: existingHabit?.createdAt ?? DateTime.now(),
+                  userId: _habitService.userId,
+                  completedDates: existingHabit?.completedDates ?? [],
+                );
+
+                if (existingHabit == null) {
+                  await _habitService.createHabit(habit);
+                } else {
+                  await _habitService.updateHabit(habit);
+                }
+
+                if (!mounted) return;
+                Navigator.of(this.context).pop();
+                ScaffoldMessenger.of(this.context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      existingHabit == null ? 'Habit created!' : 'Habit updated!',
+                    ),
+                    backgroundColor: const Color(0xFF6C8EFF),
+                  ),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF6C8EFF),
+              ),
+              child: Text(existingHabit == null ? 'Create' : 'Update'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFrequencyOption(
+    BuildContext context,
+    String label,
+    HabitFrequency frequency,
+    HabitFrequency selected,
+    VoidCallback onTap,
+  ) {
+    final isSelected = selected == frequency;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+      color: isSelected
+        ? const Color(0xFF6C8EFF).withAlpha((0.3 * 255).round())
+        : Colors.white.withAlpha((0.05 * 255).round()),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+      color: isSelected
+        ? const Color(0xFF6C8EFF)
+        : Colors.white.withAlpha((0.2 * 255).round()),
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                color: isSelected ? const Color(0xFF6C8EFF) : Colors.white.withAlpha((0.5 * 255).round()),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              label,
+              style: TextStyle(
+                  color: isSelected ? Colors.white : Colors.white.withAlpha((0.7 * 255).round()),
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _getFrequencyText(HabitFrequency frequency) {
+    switch (frequency) {
+      case HabitFrequency.daily:
+        return 'Daily';
+      case HabitFrequency.weekly:
+        return 'Weekly';
+      case HabitFrequency.custom:
+        return 'Custom';
+    }
+  }
+}
+
