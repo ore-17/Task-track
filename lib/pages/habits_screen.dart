@@ -385,13 +385,6 @@ Widget _buildHabitCard(HabitModel habit) {
       hour: 8,
       minute: 0,
         );
-        /*await _notificationService.scheduleDailyReminder(
-          habit.id!,
-          habit.name,
-          'Don’t forget to complete your habit today!',
-          const TimeOfDay(hour: 8, minute: 0),
-          testMode: true,
-        );*/
       } else {
         //await _notificationService.cancelNotification(habit.id!);
       await _notificationService.cancelReminder(habit.id!);
@@ -402,9 +395,6 @@ Widget _buildHabitCard(HabitModel habit) {
     _habitService.updateHabit(updatedHabit);
     });
 
-      //setState(() {
-        //habit.hasReminder = value;
-      //});
     }
   },
 ),
