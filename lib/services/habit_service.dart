@@ -2,9 +2,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/habit_model.dart';
 import 'auth_service.dart';
 
+
 class HabitService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final AuthService _authService = AuthService();
+
 
   String get _userId => _authService.currentUserId ?? '';
   
@@ -252,6 +254,80 @@ class HabitService {
   }
 
   // Get completion data for the last N days for charts
+  /*Map<DateTime, int> getCompletionData(List<HabitModel> habits, int days) {
+    final now = DateTime.now();
+    final data = <DateTime, int>{};
+
+    for (int i = 0; i < days; i++) {
+      final date = DateTime(now.year, now.month, now.day).subtract(Duration(days: i));
+      int count = 0;
+
+      for (final habit in habits) {
+        final completed = habit.completedDates.any(
+          (d) => d.year == date.year && d.month == date.month && d.day == date.day,
+        );
+        if (completed) count++;
+      }
+
+      data[date] = count;
+    }
+
+    return data;
+  }
+}
+
+
+Future<void> addSubtask(String habitId, String title) async {
+  try {
+    final docRef = FirebaseFirestore.instance.collection('habits').doc(habitId);
+    await docRef.update({
+      'subtasks': FieldValue.arrayUnion([
+        {'title': title, 'isDone': false}
+      ])
+    });
+  } catch (e) {
+    print('Error adding subtask: $e');
+  }
+}
+
+Future<void> toggleSubtask(String habitId, String title, bool currentValue) async {
+  try {
+    final docRef = FirebaseFirestore.instance.collection('habits').doc(habitId);
+    final doc = await docRef.get();
+
+    if (doc.exists) {
+      final data = doc.data() as Map<String, dynamic>;
+      final subtasks = List<Map<String, dynamic>>.from(data['subtasks'] ?? []);
+
+      final index = subtasks.indexWhere((s) => s['title'] == title);
+      if (index != -1) {
+        subtasks[index]['isDone'] = !currentValue;
+        await docRef.update({'subtasks': subtasks});
+      }
+    }
+  } catch (e) {
+    print('Error toggling subtask: $e');
+  }
+}
+
+Future<void> deleteSubtask(String habitId, String title) async {
+  try {
+    final docRef = FirebaseFirestore.instance.collection('habits').doc(habitId);
+    final doc = await docRef.get();
+
+    if (doc.exists) {
+      final data = doc.data() as Map<String, dynamic>;
+      final subtasks = List<Map<String, dynamic>>.from(data['subtasks'] ?? []);
+      subtasks.removeWhere((s) => s['title'] == title);
+      await docRef.update({'subtasks': subtasks});
+    }
+  } catch (e) {
+    print('Error deleting subtask: $e');
+  }
+}
+*/
+
+  // Get completion data for the last N days for charts
   Map<DateTime, int> getCompletionData(List<HabitModel> habits, int days) {
     final now = DateTime.now();
     final data = <DateTime, int>{};
@@ -271,6 +347,57 @@ class HabitService {
     }
 
     return data;
+  }
+
+  // --- SUBTASK FUNCTIONS BELOW ---
+
+  Future<void> addSubtask(String habitId, String title) async {
+    try {
+      final docRef = _firestore.collection('habits').doc(habitId);
+      await docRef.update({
+        'subtasks': FieldValue.arrayUnion([
+          {'title': title, 'isDone': false}
+        ])
+      });
+    } catch (e) {
+      print('Error adding subtask: $e');
+    }
+  }
+
+  Future<void> toggleSubtask(String habitId, String title, bool currentValue) async {
+    try {
+      final docRef = _firestore.collection('habits').doc(habitId);
+      final doc = await docRef.get();
+
+      if (doc.exists) {
+        final data = doc.data() as Map<String, dynamic>;
+        final subtasks = List<Map<String, dynamic>>.from(data['subtasks'] ?? []);
+
+        final index = subtasks.indexWhere((s) => s['title'] == title);
+        if (index != -1) {
+          subtasks[index]['isDone'] = !currentValue;
+          await docRef.update({'subtasks': subtasks});
+        }
+      }
+    } catch (e) {
+      print('Error toggling subtask: $e');
+    }
+  }
+
+  Future<void> deleteSubtask(String habitId, String title) async {
+    try {
+      final docRef = _firestore.collection('habits').doc(habitId);
+      final doc = await docRef.get();
+
+      if (doc.exists) {
+        final data = doc.data() as Map<String, dynamic>;
+        final subtasks = List<Map<String, dynamic>>.from(data['subtasks'] ?? []);
+        subtasks.removeWhere((s) => s['title'] == title);
+        await docRef.update({'subtasks': subtasks});
+      }
+    } catch (e) {
+      print('Error deleting subtask: $e');
+    }
   }
 }
 

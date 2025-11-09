@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_web/pages/auth_gate.dart';
 import 'firebase_options.dart';
+import 'services/notification_service.dart';
+
 // pages/home_page.dart moved; AuthGate is used as app entry
 
 void main() async {
@@ -9,8 +11,13 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  // Initialize local notifications
+  await NotificationService().init();
+
   runApp(const MyApp());
 }
+
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
@@ -40,7 +47,6 @@ class _MyAppState extends State<MyApp> {
   //   final doc = FirebaseFirestore.instance.collection('habits').doc(docId);
   //   return doc.delete();
   // }
-
   @override
   Widget build(BuildContext context) {
     return MaterialApp(

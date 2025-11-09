@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 // Removed unused cloud_firestore import
 import '../models/habit_model.dart';
 import '../services/habit_service.dart';
+import 'package:fl_chart/fl_chart.dart';
+import '../services/notification_service.dart';
+
+
 
 class HabitsScreen extends StatefulWidget {
   const HabitsScreen({super.key});
@@ -12,6 +16,8 @@ class HabitsScreen extends StatefulWidget {
 
 class _HabitsScreenState extends State<HabitsScreen> {
   final HabitService _habitService = HabitService();
+  final NotificationService _notificationService = NotificationService();
+
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +58,103 @@ class _HabitsScreenState extends State<HabitsScreen> {
                 ],
               ),
             ),
+
+            // Weekly Progress Chart
+Padding(
+  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+  child: Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: Colors.white.withAlpha((0.05 * 255).round()),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(
+        color: Colors.white.withAlpha((0.1 * 255).round()),
+      ),
+    ),
+    child: StreamBuilder<List<HabitModel>>(
+      stream: _habitService.getHabits(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const Center(
+            child: CircularProgressIndicator(
+              valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF6C8EFF)),
+            ),
+          );
+        }
+
+        final habits = snapshot.data!;
+        final data = _habitService.getCompletionData(habits, 7);
+        final sortedDates = data.keys.toList()..sort();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Your Last 7 Days',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 120,
+              child: BarChart(
+                BarChartData(
+                  gridData: FlGridData(show: false),
+                  borderData: FlBorderData(show: false),
+                  titlesData: FlTitlesData(
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        getTitlesWidget: (value, meta) {
+                          final index = value.toInt();
+                          if (index < 0 || index >= sortedDates.length) {
+                            return const SizedBox.shrink();
+                          }
+                          final day = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+                              [sortedDates[index].weekday % 7];
+                          return Text(
+                            day,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  ),
+                  barGroups: List.generate(sortedDates.length, (index) {
+                    final date = sortedDates[index];
+                    final count = data[date] ?? 0;
+                    return BarChartGroupData(
+                      x: index,
+                      barRods: [
+                        BarChartRodData(
+                          toY: count.toDouble(),
+                          width: 14,
+                          borderRadius: BorderRadius.circular(4),
+                          color: const Color(0xFF6C8EFF),
+                        ),
+                      ],
+                    );
+                  }),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    ),
+  ),
+),
+
+
 
             // Habits List
             Expanded(
@@ -126,146 +229,264 @@ class _HabitsScreenState extends State<HabitsScreen> {
     );
   }
 
-  Widget _buildHabitCard(HabitModel habit) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-          color: Colors.white.withAlpha((0.05 * 255).round()),
-        borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-            color: Colors.white.withAlpha((0.1 * 255).round()),
-          ),
+Widget _buildHabitCard(HabitModel habit) {
+  return Container(
+    margin: const EdgeInsets.only(bottom: 12),
+    decoration: BoxDecoration(
+      color: Colors.white.withAlpha((0.05 * 255).round()),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(
+        color: Colors.white.withAlpha((0.1 * 255).round()),
       ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        leading: Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-              color: const Color(0xFF6C8EFF).withAlpha((0.2 * 255).round()),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: const Icon(
-            Icons.task_alt_rounded,
-            color: Color(0xFF6C8EFF),
-            size: 24,
-          ),
+    ),
+    child: ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      leading: Container(
+        width: 48,
+        height: 48,
+        decoration: BoxDecoration(
+          color: const Color(0xFF6C8EFF).withAlpha((0.2 * 255).round()),
+          borderRadius: BorderRadius.circular(12),
         ),
-        title: Text(
-          habit.name,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
+        child: const Icon(
+          Icons.task_alt_rounded,
+          color: Color(0xFF6C8EFF),
+          size: 24,
+        ),
+      ),
+      title: Text(
+        habit.name,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Icon(
+                Icons.local_fire_department_rounded,
+                size: 14,
+                color: const Color(0xFFFF6B6B),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                'Streak: ${habit.streak} days',
+                style: TextStyle(
+                  color: Colors.white.withAlpha((0.6 * 255).round()),
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                _getFrequencyText(habit.frequency),
+                style: TextStyle(
+                  color: Colors.white.withAlpha((0.5 * 255).round()),
+                  fontSize: 12,
+                ),
+              ),
+            ],
           ),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                Icon(
-                  Icons.local_fire_department_rounded,
-                  size: 14,
-                  color: const Color(0xFFFF6B6B),
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  'Streak: ${habit.streak} days',
-                      style: TextStyle(
-                      color: Colors.white.withAlpha((0.6 * 255).round()),
-                      fontSize: 12,
-                    ),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  _getFrequencyText(habit.frequency),
-                      style: TextStyle(
-                    color: Colors.white.withAlpha((0.5 * 255).round()),
-                      fontSize: 12,
-                    ),
-                ),
-              ],
-            ),
-          ],
-        ),
-        trailing: PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert, color: Colors.white.withAlpha((0.6 * 255).round())),
-          color: const Color(0xFF1A1F24),
-          onSelected: (value) async {
-            if (value == 'edit') {
-              _showEditHabitDialog(context, habit);
-            } else if (value == 'delete') {
-              final confirm = await showDialog<bool>(
-                context: context,
-                builder: (context) => AlertDialog(
-                  backgroundColor: const Color(0xFF1A1F24),
-                  title: const Text(
-                    'Delete Habit?',
-                    style: TextStyle(color: Colors.white),
+          const SizedBox(height: 8),
+          if (habit.subtasks.isNotEmpty)
+            ...habit.subtasks.map((sub) {
+              return CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                checkColor: Colors.white,
+                activeColor: const Color(0xFF6C8EFF),
+                title: Text(
+                  sub['title'],
+                  style: TextStyle(
+                    color: Colors.white.withAlpha(
+                        (sub['isDone'] ? 0.4 : 0.9) * 255 ~/ 1),
+                    decoration: sub['isDone']
+                        ? TextDecoration.lineThrough
+                        : null,
                   ),
-                  content: Text(
-                    'Are you sure you want to delete "${habit.name}"?',
-                    style: const TextStyle(color: Colors.white70),
+                ),
+                value: sub['isDone'],
+                onChanged: (val) async {
+                  if (habit.id != null) {
+                    await _habitService.toggleSubtask(
+                        habit.id!, sub['title'], sub['isDone']);
+                    setState(() {});
+                  }
+                },
+              );
+            }).toList(),
+          TextButton.icon(
+            onPressed: () async {
+              final controller = TextEditingController();
+              await showDialog(
+                context: context,
+                builder: (_) => AlertDialog(
+                  backgroundColor: const Color(0xFF1A1F24),
+                  title: const Text('Add Subtask',
+                      style: TextStyle(color: Colors.white)),
+                  content: TextField(
+                    controller: controller,
+                    style: const TextStyle(color: Colors.white),
+                    decoration: const InputDecoration(
+                      hintText: 'Subtask title',
+                      hintStyle: TextStyle(color: Colors.white54),
+                    ),
                   ),
                   actions: [
                     TextButton(
-                      onPressed: () => Navigator.pop(context, false),
-                      child: const Text(
-                        'Cancel',
-                        style: TextStyle(color: Colors.white70),
-                      ),
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('Cancel',
+                          style: TextStyle(color: Colors.white70)),
                     ),
                     ElevatedButton(
-                      onPressed: () => Navigator.pop(context, true),
+                      onPressed: () async {
+                        if (controller.text.trim().isNotEmpty &&
+                            habit.id != null) {
+                          await _habitService.addSubtask(
+                              habit.id!, controller.text.trim());
+                          if (context.mounted) Navigator.pop(context);
+                          setState(() {});
+                        }
+                      },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.redAccent,
+                        backgroundColor: const Color(0xFF6C8EFF),
                       ),
-                      child: const Text('Delete'),
+                      child: const Text('Add'),
                     ),
                   ],
                 ),
               );
-              if (confirm == true && habit.id != null) {
-                await _habitService.deleteHabit(habit.id!);
-                if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Habit deleted'),
-                    backgroundColor: Color(0xFF6C8EFF),
-                  ),
-                );
-              }
-            }
-          },
-          itemBuilder: (context) => [
-            const PopupMenuItem(
-              value: 'edit',
-              child: Row(
-                children: [
-                  Icon(Icons.edit, color: Colors.white70, size: 20),
-                  SizedBox(width: 12),
-                  Text('Edit', style: TextStyle(color: Colors.white70)),
-                ],
-              ),
+            },
+            icon: const Icon(Icons.add, color: Color(0xFF6C8EFF)),
+            label: const Text(
+              'Add Subtask',
+              style: TextStyle(color: Color(0xFF6C8EFF)),
             ),
-            const PopupMenuItem(
-              value: 'delete',
-              child: Row(
-                children: [
-                  Icon(Icons.delete, color: Colors.redAccent, size: 20),
-                  SizedBox(width: 12),
-                  Text('Delete', style: TextStyle(color: Colors.redAccent)),
-                ],
-              ),
-            ),
-          ],
-        ),
-        onTap: () => _showEditHabitDialog(context, habit),
+          ),
+          SwitchListTile(
+  contentPadding: EdgeInsets.zero,
+  title: const Text(
+    'Daily Reminder',
+    style: TextStyle(color: Colors.white70, fontSize: 14),
+  ),
+  value: habit.hasReminder ?? false,
+  activeColor: const Color(0xFF6C8EFF),
+  onChanged: (value) async {
+    if (habit.id != null) {
+      if (value) {
+        // Schedule a test notification in 10 seconds
+        await _notificationService.scheduleDailyReminder(
+      habit.id!,
+      habit.name,
+      'Don’t forget to complete your habit today!',
+      hour: 8,
+      minute: 0,
+        );
+        /*await _notificationService.scheduleDailyReminder(
+          habit.id!,
+          habit.name,
+          'Don’t forget to complete your habit today!',
+          const TimeOfDay(hour: 8, minute: 0),
+          testMode: true,
+        );*/
+      } else {
+        //await _notificationService.cancelNotification(habit.id!);
+      await _notificationService.cancelReminder(habit.id!);
+      }
+
+      setState(() {
+    final updatedHabit = habit.copyWith(hasReminder: value);
+    _habitService.updateHabit(updatedHabit);
+    });
+
+      //setState(() {
+        //habit.hasReminder = value;
+      //});
+    }
+  },
+),
+
+        ],
       ),
-    );
-  }
+      trailing: PopupMenuButton<String>(
+        icon: Icon(Icons.more_vert,
+            color: Colors.white.withAlpha((0.6 * 255).round())),
+        color: const Color(0xFF1A1F24),
+        onSelected: (value) async {
+          if (value == 'edit') {
+            _showEditHabitDialog(context, habit);
+          } else if (value == 'delete') {
+            final confirm = await showDialog<bool>(
+              context: context,
+              builder: (context) => AlertDialog(
+                backgroundColor: const Color(0xFF1A1F24),
+                title: const Text(
+                  'Delete Habit?',
+                  style: TextStyle(color: Colors.white),
+                ),
+                content: Text(
+                  'Are you sure you want to delete "${habit.name}"?',
+                  style: const TextStyle(color: Colors.white70),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context, false),
+                    child: const Text('Cancel',
+                        style: TextStyle(color: Colors.white70)),
+                  ),
+                  ElevatedButton(
+                    onPressed: () => Navigator.pop(context, true),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.redAccent,
+                    ),
+                    child: const Text('Delete'),
+                  ),
+                ],
+              ),
+            );
+            if (confirm == true && habit.id != null) {
+              await _habitService.deleteHabit(habit.id!);
+              if (!mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Habit deleted'),
+                  backgroundColor: Color(0xFF6C8EFF),
+                ),
+              );
+            }
+          }
+        },
+        itemBuilder: (context) => [
+          const PopupMenuItem(
+            value: 'edit',
+            child: Row(
+              children: [
+                Icon(Icons.edit, color: Colors.white70, size: 20),
+                SizedBox(width: 12),
+                Text('Edit', style: TextStyle(color: Colors.white70)),
+              ],
+            ),
+          ),
+          const PopupMenuItem(
+            value: 'delete',
+            child: Row(
+              children: [
+                Icon(Icons.delete, color: Colors.redAccent, size: 20),
+                SizedBox(width: 12),
+                Text('Delete', style: TextStyle(color: Colors.redAccent)),
+              ],
+            ),
+          ),
+        ],
+      ),
+      onTap: () => _showEditHabitDialog(context, habit),
+    ),
+  );
+}
+  
 
   void _showAddHabitDialog(BuildContext context) {
     _showHabitDialog(context, null);

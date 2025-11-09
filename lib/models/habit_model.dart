@@ -15,6 +15,10 @@ class HabitModel {
   final DateTime createdAt;
   final String userId;
   final List<DateTime> completedDates;
+  final List<Map<String, dynamic>> subtasks; //new
+  final bool? hasReminder; //new
+
+
 
   HabitModel({
     this.id,
@@ -25,6 +29,10 @@ class HabitModel {
     required this.createdAt,
     required this.userId,
     this.completedDates = const [],
+    this.subtasks = const [], //new
+    this.hasReminder,//new
+
+
   });
 
   Map<String, dynamic> toMap() {
@@ -36,6 +44,8 @@ class HabitModel {
       'createdAt': Timestamp.fromDate(createdAt),
       'userId': userId,
       'completedDates': completedDates.map((date) => Timestamp.fromDate(date)).toList(),
+      'subtasks': subtasks, //new
+      'hasReminder': hasReminder ?? false, //new
     };
   }
 
@@ -55,6 +65,8 @@ class HabitModel {
               ?.map((e) => (e as Timestamp).toDate())
               .toList() ??
           [],
+          subtasks: List<Map<String, dynamic>>.from(map['subtasks'] ?? []), //new
+          hasReminder: map['hasReminder'] ?? false, //new
     );
   }
 
@@ -67,6 +79,8 @@ class HabitModel {
     DateTime? createdAt,
     String? userId,
     List<DateTime>? completedDates,
+    List<Map<String, dynamic>>? subtasks, //new
+    bool? hasReminder, //new
   }) {
     return HabitModel(
       id: id ?? this.id,
@@ -77,6 +91,8 @@ class HabitModel {
       createdAt: createdAt ?? this.createdAt,
       userId: userId ?? this.userId,
       completedDates: completedDates ?? this.completedDates,
+      subtasks: subtasks ?? this.subtasks, //new
+      hasReminder: hasReminder ?? this.hasReminder, //new
     );
   }
 }
