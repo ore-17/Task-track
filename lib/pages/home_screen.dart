@@ -3,6 +3,13 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import '../models/habit_model.dart';
 import '../services/habit_service.dart';
+import 'day_calendar_page.dart';
+import 'week_calendar_page.dart';
+import 'month_calendar_page.dart';
+import 'package:calendar_view/calendar_view.dart';
+
+
+final placeholderController = EventController<Object?>();
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -80,19 +87,60 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ],
                         ),
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF6C8EFF).withAlpha((0.2 * 255).round()),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: const Color(0xFF6C8EFF).withAlpha((0.3 * 255).round()),
+                        PopupMenuButton<String>(
+                          onSelected: (value) {
+                            switch (value) {
+                              case 'daily':
+                                Navigator.push(context, MaterialPageRoute(
+                                builder: (context) => DayViewPage(
+                                  controller: placeholderController
+                                ),
+                                ));
+                                break;
+                              case 'weekly':
+                                Navigator.push(context, MaterialPageRoute(
+                                builder: (context) => WeekViewPage(
+                                  controller: placeholderController
+                                ),
+                                ));
+                                break;
+                              case 'monthly':
+                                Navigator.push(context, MaterialPageRoute(
+                                builder: (context) => MonthViewPage(
+                                  controller: placeholderController
+                                ),
+                                ));
+                                break;
+                            }
+                          },
+                          itemBuilder: (BuildContext context) => [
+                            const PopupMenuItem(
+                              value: 'daily',
+                              child: Text('Daily View'),
                             ),
-                          ),
-                          child: const Icon(
-                            Icons.today_rounded,
-                            color: Color(0xFF6C8EFF),
-                            size: 28,
+                            const PopupMenuItem(
+                              value: 'weekly',
+                              child: Text('Weekly View'),
+                            ),
+                            const PopupMenuItem(
+                              value: 'monthly',
+                              child: Text('Monthly View'),
+                            ),
+                          ],
+                          child: Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF6C8EFF).withAlpha((0.2 * 255).round()),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: const Color(0xFF6C8EFF).withAlpha((0.3 * 255).round()),
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.today_rounded,
+                              color: Color(0xFF6C8EFF),
+                              size: 28,
+                            ),
                           ),
                         ),
                       ],
