@@ -1,11 +1,26 @@
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:calendar_view/calendar_view.dart';
 import '../models/habit_model.dart';
+import 'calendar_service.dart';
 import 'auth_service.dart';
+import 'package:flutter/material.dart';
 
 
 class HabitService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final AuthService _authService = AuthService();
+
+  List<CalendarEventData<Object?>> getHabitCalendarEvents(HabitModel habit) {
+    return populateHabitOnCalendar(
+      habitID: habit.id ?? '',
+      tempDate: habit.startDate!,
+      specifiedTime: habit.dueTime!,
+      rrule: habit.rrule,
+      calendarHabitTitle: habit.name,
+    );
+  }
+
 
 
   String get _userId => _authService.currentUserId ?? '';
@@ -32,7 +47,7 @@ class HabitService {
   }
 
   // Create a new habit
-  Future<void> createHabit(HabitModel habit) async {
+  Future<String> createHabit(HabitModel habit) async {
     // Debug log: method entry
     print('[HabitService] createHabit called name=${habit.name} freq=${habit.frequency.name} userId=$_userId');
     final habitData = habit.toMap();
@@ -41,6 +56,7 @@ class HabitService {
       final ref = await _firestore.collection('habits').add(habitData);
       // Debug log: success
       print('[HabitService] createHabit success id=${ref.id}');
+      return ref.id;
     } catch (e) {
       // Debug log: error
       print('[HabitService] createHabit error $e');

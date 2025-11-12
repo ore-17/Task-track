@@ -19,6 +19,9 @@ class _MonthViewPageState extends State<MonthViewPage> {
         title: const Text('Habits By Month'),
       ),
       body: MonthView(
+        headerStyle: HeaderStyle(
+          headerTextStyle: TextStyle(color: Color(0xFF6C8EFF)), // changes header text color
+        ),
         controller: _eventController,
         cellAspectRatio: 1.0,
         onEventTap: (event, date) {

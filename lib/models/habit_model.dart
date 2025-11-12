@@ -1,4 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import '../services/calendar_service.dart';
 
 enum HabitFrequency {
   daily,
@@ -17,7 +19,10 @@ class HabitModel {
   final List<DateTime> completedDates;
   final List<Map<String, dynamic>> subtasks; //new
   final bool? hasReminder; //new
-
+  final DateTime? startDate;
+  final DateTime? endDate;
+  final TimeOfDay? dueTime;
+  final RecurranceRule? rrule;
 
 
   HabitModel({
@@ -31,7 +36,10 @@ class HabitModel {
     this.completedDates = const [],
     this.subtasks = const [], //new
     this.hasReminder,//new
-
+    this.startDate,
+    this.endDate,
+    this.dueTime,
+    this.rrule
 
   });
 
@@ -46,6 +54,11 @@ class HabitModel {
       'completedDates': completedDates.map((date) => Timestamp.fromDate(date)).toList(),
       'subtasks': subtasks, //new
       'hasReminder': hasReminder ?? false, //new
+      'startDate': startDate != null ? Timestamp.fromDate(startDate!) : null,
+      'endDate': endDate != null ? Timestamp.fromDate(endDate!) : null,
+      'dueHour': dueTime?.hour,
+      'dueMinute': dueTime?.minute,
+      'rrule': rrule?.toMap()
     };
   }
 
@@ -65,8 +78,16 @@ class HabitModel {
               ?.map((e) => (e as Timestamp).toDate())
               .toList() ??
           [],
-          subtasks: List<Map<String, dynamic>>.from(map['subtasks'] ?? []), //new
-          hasReminder: map['hasReminder'] ?? false, //new
+      subtasks: List<Map<String, dynamic>>.from(map['subtasks'] ?? []), //new
+      hasReminder: map['hasReminder'] ?? false, //new
+      startDate: (map['startDate'] as Timestamp?)?.toDate(),
+      endDate: (map['endDate'] as Timestamp?)?.toDate(),
+      dueTime: (map['dueHour'] != null && map['dueMinute'] != null)
+          ? TimeOfDay(hour: map['dueHour'], minute: map['dueMinute'])
+          : null,
+      rrule: map['rrule'] != null
+          ? RecurranceRule.fromMap(Map<String, dynamic>.from(map['rrule']))
+          : null,
     );
   }
 
@@ -81,6 +102,10 @@ class HabitModel {
     List<DateTime>? completedDates,
     List<Map<String, dynamic>>? subtasks, //new
     bool? hasReminder, //new
+    DateTime? startDate,
+    DateTime? endDate,
+    TimeOfDay? dueTime,
+    RecurranceRule? rrule
   }) {
     return HabitModel(
       id: id ?? this.id,
@@ -93,6 +118,10 @@ class HabitModel {
       completedDates: completedDates ?? this.completedDates,
       subtasks: subtasks ?? this.subtasks, //new
       hasReminder: hasReminder ?? this.hasReminder, //new
+      startDate: startDate ?? this.startDate,
+      endDate: endDate ?? this.endDate,
+      dueTime: dueTime ?? this.dueTime,
+      rrule: rrule ?? this.rrule
     );
   }
 }

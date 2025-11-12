@@ -20,6 +20,9 @@ class _WeekViewPageState extends State<WeekViewPage> {
       ),
       body: WeekView(
         controller: _eventController,
+        headerStyle: HeaderStyle(
+          headerTextStyle: TextStyle(color: Color(0xFF6C8EFF)), // changes header text color
+        ),
         eventTileBuilder: (date, events, boundary, start, end) {
           final startEvent = events.first;
           return Container(

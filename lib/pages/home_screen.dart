@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter_web/services/calendar_service.dart';
 import 'package:intl/intl.dart';
 import '../models/habit_model.dart';
 import '../services/habit_service.dart';
 import 'day_calendar_page.dart';
 import 'week_calendar_page.dart';
 import 'month_calendar_page.dart';
-import 'package:calendar_view/calendar_view.dart';
-
-
-final placeholderController = EventController<Object?>();
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -20,6 +17,13 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final HabitService _habitService = HabitService();
+
+  @override
+  void initState() {
+    super.initState();
+
+    loadCalendarOnStartup(_habitService);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -93,21 +97,21 @@ class _HomeScreenState extends State<HomeScreen> {
                               case 'daily':
                                 Navigator.push(context, MaterialPageRoute(
                                 builder: (context) => DayViewPage(
-                                  controller: placeholderController
+                                  controller: calendarHabitController
                                 ),
                                 ));
                                 break;
                               case 'weekly':
                                 Navigator.push(context, MaterialPageRoute(
                                 builder: (context) => WeekViewPage(
-                                  controller: placeholderController
+                                  controller: calendarHabitController
                                 ),
                                 ));
                                 break;
                               case 'monthly':
                                 Navigator.push(context, MaterialPageRoute(
                                 builder: (context) => MonthViewPage(
-                                  controller: placeholderController
+                                  controller: calendarHabitController
                                 ),
                                 ));
                                 break;
