@@ -1,7 +1,15 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart'; 
 
 class AuthService {
   final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
+
+  // Add a constructor to explicitly set persistence for web
+  AuthService() {
+    if (kIsWeb) {
+      _firebaseAuth.setPersistence(Persistence.LOCAL);
+    }
+  }
 
   // Stream: tells app if user logged in or out
   Stream<User?> get authStateChanges => _firebaseAuth.authStateChanges();

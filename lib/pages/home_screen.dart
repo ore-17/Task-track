@@ -361,6 +361,7 @@ class _HomeScreenState extends State<HomeScreen> {
             height: 200,
             child: LineChart(
               LineChartData(
+                clipData: FlClipData.all(),
                 gridData: FlGridData(
                   show: true,
                   drawVerticalLine: false,
@@ -431,6 +432,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       return FlSpot(e.key.toDouble(), e.value.value.toDouble());
                     }).toList(),
                     isCurved: true,
+                    preventCurveOverShooting: true,
                     color: const Color(0xFF6C8EFF),
                     barWidth: 3,
                     isStrokeCapRound: true,
