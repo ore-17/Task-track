@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import 'login_page.dart';
+import 'profile_settings_page.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -68,11 +69,9 @@ class SettingsScreen extends StatelessWidget {
                     title: 'Profile',
                     subtitle: 'Manage your profile information',
                     onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Profile feature coming soon!'),
-                          backgroundColor: Color(0xFF6C8EFF),
-                        ),
+                      // Navigate to the new Profile Settings page
+                      Navigator.of(context).push(
+                        MaterialPageRoute(builder: (context) => const ProfileSettingsPage()),
                       );
                     },
                   ),

@@ -74,18 +74,24 @@ class AuthService {
 
   // Sign Out
   Future<void> signOut() async {
-    // Debug log: method entry
-    print('[AuthService] signOut called uid=${_firebaseAuth.currentUser?.uid}');
     await _firebaseAuth.signOut();
-    // Debug log: success
-    print('[AuthService] signOut success');
   }
 
-  // Current user ID
-  String? get currentUserId {
-    final id = _firebaseAuth.currentUser?.uid;
-    // Debug log: getter access
-    print('[AuthService] currentUserId accessed uid=$id');
-    return id;
+  // Send Password Reset Email
+  Future<void> sendPasswordResetEmail(String email) async {
+    try {
+      await _firebaseAuth.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException {
+      rethrow; // Rethrow the specific Firebase exception for the UI to handle.
+    } catch (e) {
+      // Catch any other unexpected errors.
+      throw Exception('An unexpected error occurred while sending the password reset email.');
+    }
   }
+
+  // Current user
+  User? get currentUser => _firebaseAuth.currentUser;
+
+  // Current user ID
+  String? get currentUserId => _firebaseAuth.currentUser?.uid;
 }
