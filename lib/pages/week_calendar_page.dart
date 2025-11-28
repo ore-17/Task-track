@@ -3,7 +3,7 @@ import 'package:calendar_view/calendar_view.dart';
 
 class WeekViewPage extends StatefulWidget {
   final EventController<Object?> controller;
-  const WeekViewPage({Key? key, required this.controller}) : super(key: key);
+  const WeekViewPage({super.key, required this.controller});
 
   @override
   State<WeekViewPage> createState() => _WeekViewPageState();

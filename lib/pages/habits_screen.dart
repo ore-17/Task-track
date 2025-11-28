@@ -410,7 +410,7 @@ Widget _buildHabitCard(HabitModel habit) {
                   }
                 },
               );
-            }).toList(),
+            }),
           TextButton.icon(
             onPressed: () async {
               final controller = TextEditingController();
@@ -466,7 +466,7 @@ Widget _buildHabitCard(HabitModel habit) {
     style: TextStyle(color: Colors.white70, fontSize: 14),
   ),
   value: habit.hasReminder ?? false,
-  activeColor: const Color(0xFF6C8EFF),
+  activeThumbColor: const Color(0xFF6C8EFF),
   onChanged: (value) async {
     if (habit.id != null) {
       if (value) {
