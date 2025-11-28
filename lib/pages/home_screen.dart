@@ -61,6 +61,27 @@ class _HomeScreenState extends State<HomeScreen> {
 
             final habits = snapshot.data ?? [];
 
+            final today = DateTime.now();
+            final dayOfWeekMap = {1: 'Mo', 2: 'Tu', 3: 'We', 4: 'Th', 5: 'Fr', 6: 'Sa', 7: 'Su'};
+            final todayString = dayOfWeekMap[today.weekday];
+
+            final todaysHabits = habits.where((habit) {
+              switch (habit.frequency) {
+                case HabitFrequency.daily:
+                  return true; // Always show daily habits
+                case HabitFrequency.weekly:
+                  // Assuming weekly means it occurs on the same day of the week as its start date
+                  if (habit.startDate == null) return false;
+                  return habit.startDate!.weekday == today.weekday;
+                case HabitFrequency.custom:
+                  // Show if the custom rule's weekdays contain today's weekday string
+                  if (habit.rrule == null || habit.rrule!.weekdays.isEmpty) return false;
+                  return habit.rrule!.weekdays.contains(todayString);
+                default:
+                  return false;
+              }
+            }).toList();
+
             return CustomScrollView(
               slivers: [
                 // App Bar
@@ -155,7 +176,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 // Streak Section
                 if (habits.isNotEmpty)
                   SliverToBoxAdapter(
-                    child: _buildStreakSection(habits),
+                    child: _buildStreakSection(habits, todaysHabits),
                   ),
 
                 // Charts Section
@@ -169,7 +190,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
                     child: Text(
-                      habits.isEmpty ? 'Your Habits' : 'Today\'s Habits',
+                      todaysHabits.isEmpty ? 'Your Habits' : 'Today\'s Habits',
                       style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
@@ -180,7 +201,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
 
                 // Habits List
-                if (habits.isEmpty)
+                if (todaysHabits.isEmpty)
                   SliverFillRemaining(
                     hasScrollBody: false,
                     child: Center(
@@ -203,7 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Create your first habit to get started!',
+                            'No habits scheduled for today!',
                             style: TextStyle(
                               color: Colors.white.withAlpha((0.5 * 255).round()),
                               fontSize: 14,
@@ -217,10 +238,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   SliverList(
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
-                        final habit = habits[index];
+                        final habit = todaysHabits[index];
                         return _buildHabitCard(habit);
                       },
-                      childCount: habits.length,
+                      childCount: todaysHabits.length,
                     ),
                   ),
 
@@ -235,10 +256,10 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildStreakSection(List<HabitModel> habits) {
-    final totalStreak = habits.fold<int>(0, (acc, habit) => acc + habit.streak);
-    final maxStreak = habits.isEmpty ? 0 : habits.map((h) => h.streak).reduce((a, b) => a > b ? a : b);
-    final completedToday = habits.where((h) {
+  Widget _buildStreakSection(List<HabitModel> allHabits, List<HabitModel> todaysHabits) {
+    final totalStreak = allHabits.fold<int>(0, (acc, habit) => acc + habit.streak);
+    final maxStreak = allHabits.isEmpty ? 0 : allHabits.map((h) => h.streak).reduce((a, b) => a > b ? a : b);
+    final completedToday = todaysHabits.where((h) {
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
       return h.completedDates.any(
@@ -280,7 +301,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           _buildStatCard(
             icon: Icons.check_circle_rounded,
-            value: '$completedToday/${habits.length}',
+            value: '$completedToday/${todaysHabits.length}',
             label: 'Today',
             color: const Color(0xFF6C8EFF),
           ),
