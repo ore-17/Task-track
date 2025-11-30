@@ -4,6 +4,7 @@ import 'package:flutter_web/services/calendar_service.dart';
 import 'package:intl/intl.dart';
 import '../models/habit_model.dart';
 import '../services/habit_service.dart';
+import '../services/achievement_service.dart';
 import 'day_calendar_page.dart';
 import 'week_calendar_page.dart';
 import 'month_calendar_page.dart';
@@ -17,6 +18,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final HabitService _habitService = HabitService();
+  final AchievementService _achievementService = AchievementService();
 
   @override
   void initState() {
@@ -60,6 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
             }
 
             final habits = snapshot.data ?? [];
+            _achievementService.checkAndUnlockAchievements(habits);
 
             final today = DateTime.now();
             final dayOfWeekMap = {1: 'Mo', 2: 'Tu', 3: 'We', 4: 'Th', 5: 'Fr', 6: 'Sa', 7: 'Su'};
@@ -70,9 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 case HabitFrequency.daily:
                   return true; // Always show daily habits
                 case HabitFrequency.weekly:
-                  // Assuming weekly means it occurs on the same day of the week as its start date
-                  if (habit.startDate == null) return false;
-                  return habit.startDate!.weekday == today.weekday;
+                  return true; // Show weekly habits every day
                 case HabitFrequency.custom:
                   // Show if the custom rule's weekdays contain today's weekday string
                   if (habit.rrule == null || habit.rrule!.weekdays.isEmpty) return false;
