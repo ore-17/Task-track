@@ -35,18 +35,18 @@ class _MyAppState extends State<MyApp> {
     super.dispose();
   }
 
-  // Future<void> addHabit(String name) { // add a new habit to Firestore database
-  //   final collection = FirebaseFirestore.instance.collection('habits');
-  //   return collection.add({
-  //     'name': name,
-  //     'createdAt': FieldValue.serverTimestamp(),
-  //   });
-  // }
+  /* Future<void> addHabit(String name) { // add a new habit to Firestore database
+     final collection = FirebaseFirestore.instance.collection('habits');
+     return collection.add({
+       'name': name,
+       'createdAt': FieldValue.serverTimestamp(),
+     });
+   }
 
-  // Future<void> deleteHabit(String docId) {
-  //   final doc = FirebaseFirestore.instance.collection('habits').doc(docId);
-  //   return doc.delete();
-  // }
+   Future<void> deleteHabit(String docId) {
+     final doc = FirebaseFirestore.instance.collection('habits').doc(docId);
+     return doc.delete();
+   }*/
   @override
   Widget build(BuildContext context) {
     return MaterialApp(

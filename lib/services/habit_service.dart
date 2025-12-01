@@ -68,26 +68,6 @@ Future<void> updateHabit(String habitId, Map<String, dynamic> data) async {
   await _firestore.collection('habits').doc(habitId).update(data);
 }
 
-/*
-  // Update an existing habit
-  Future<void> updateHabit(HabitModel habit) async {
-    // Debug log: method entry
-    print('[HabitService] updateHabit called id=${habit.id} name=${habit.name}');
-    if (habit.id == null) {
-      print('[HabitService] updateHabit aborted: habit.id is null');
-      return;
-    }
-    try {
-      await _firestore.collection('habits').doc(habit.id).update(habit.toMap());
-      // Debug log: success
-      print('[HabitService] updateHabit success id=${habit.id}');
-    } catch (e) {
-      // Debug log: error
-      print('[HabitService] updateHabit error $e');
-      rethrow;
-    }
-  }*/
-
   // Delete a habit
   Future<void> deleteHabit(String habitId) async {
     // Debug log: method entry
