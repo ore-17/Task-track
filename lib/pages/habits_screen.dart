@@ -400,40 +400,7 @@ Widget _buildHabitCard(HabitModel habit) {
   },
 ),
 
-  
-  /*        SwitchListTile(
-  contentPadding: EdgeInsets.zero,
-  title: const Text(
-    'Daily Reminder',
-    style: TextStyle(color: Colors.white70, fontSize: 14),
-  ),
-  value: habit.hasReminder ?? false,
-  // ignore: deprecated_member_use
-  activeColor: const Color(0xFF6C8EFF),
-  onChanged: (value) async {
-    if (habit.id != null) {
-      if (value) {
-        // Schedule a test notification in 10 seconds
-        await _notificationService.scheduleDailyReminder(
-      habit.id!,
-      habit.name,
-      'Don’t forget to complete your habit today!',
-      hour: 8,
-      minute: 0,
-        );
-      } else {
-        //await _notificationService.cancelNotification(habit.id!);
-      await _notificationService.cancelReminder(habit.id!);
-      }
 
-      /*setState(() {
-    final updatedHabit = habit.copyWith(hasReminder: value);
-    _habitService.updateHabit(updatedHabit);
-    });*/
-
-    }
-  },
-),*/
 
         ],
       ),
@@ -691,8 +658,6 @@ Widget _buildHabitCard(HabitModel habit) {
                 habit.id!,
                 habit.toMap(),
 );
-
-                 //await _habitService.updateHabit(habit);
                 }
 
                 if (!mounted) return;

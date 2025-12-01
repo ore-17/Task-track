@@ -67,25 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
             final today = DateTime.now();
             final dayOfWeekMap = {1: 'Mo', 2: 'Tu', 3: 'We', 4: 'Th', 5: 'Fr', 6: 'Sa', 7: 'Su'};
             final todayString = dayOfWeekMap[today.weekday];
-/*
-            //final todaysHabits = habits.where((habit) {
-              final todaysHabits = habits.where((habit) {
-              if (habit.isSuspended) return false;
-              switch (habit.frequency) {
-                case HabitFrequency.daily:
-                  return true; // Always show daily habits
-                case HabitFrequency.weekly:
-                  return true; // Show weekly habits every day
-                case HabitFrequency.custom:
-                  return true;
-                  // Show if the custom rule's weekdays contain today's weekday string
-                  //if (habit.rrule == null || habit.rrule!.weekdays.isEmpty) return false;
-                  //return habit.rrule!.weekdays.contains(todayString);
-                default:
-                  return false;
-              }
-            }).toList();
-*/
+            
 final todaysHabits = habits.where((habit) {
   if (habit.isSuspended) return false;
 
@@ -615,10 +597,6 @@ final todaysHabits = habits.where((habit) {
           ],
         ),
         
-        //trailing: Icon(
-          //Icons.chevron_right_rounded,
-          //color: Colors.white.withAlpha((0.3 * 255).round()),
-        //),
         trailing: PopupMenuButton<String>(
   icon: Icon(Icons.more_vert, color: Colors.white.withAlpha((0.6 * 255).round())),
   color: const Color(0xFF1A1F24),
