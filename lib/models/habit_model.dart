@@ -23,6 +23,7 @@ class HabitModel {
   final DateTime? endDate;
   final TimeOfDay? dueTime;
   final RecurranceRule? rrule;
+  final bool isSuspended;
 
 
   HabitModel({
@@ -39,8 +40,8 @@ class HabitModel {
     this.startDate,
     this.endDate,
     this.dueTime,
-    this.rrule
-
+    this.rrule,
+    this.isSuspended = false,
   });
 
   Map<String, dynamic> toMap() {
@@ -58,7 +59,9 @@ class HabitModel {
       'endDate': endDate != null ? Timestamp.fromDate(endDate!) : null,
       'dueHour': dueTime?.hour,
       'dueMinute': dueTime?.minute,
-      'rrule': rrule?.toMap()
+      'rrule': rrule?.toMap(),
+      'isSuspended': isSuspended,
+
     };
   }
 
@@ -88,6 +91,7 @@ class HabitModel {
       rrule: map['rrule'] != null
           ? RecurranceRule.fromMap(Map<String, dynamic>.from(map['rrule']))
           : null,
+          isSuspended: map['isSuspended'] ?? false,
     );
   }
 
@@ -105,7 +109,9 @@ class HabitModel {
     DateTime? startDate,
     DateTime? endDate,
     TimeOfDay? dueTime,
-    RecurranceRule? rrule
+    RecurranceRule? rrule,
+    bool? isSuspended,
+
   }) {
     return HabitModel(
       id: id ?? this.id,
@@ -121,7 +127,9 @@ class HabitModel {
       startDate: startDate ?? this.startDate,
       endDate: endDate ?? this.endDate,
       dueTime: dueTime ?? this.dueTime,
-      rrule: rrule ?? this.rrule
+      rrule: rrule ?? this.rrule,
+      isSuspended: isSuspended ?? this.isSuspended,
+
     );
   }
 }

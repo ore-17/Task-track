@@ -67,21 +67,44 @@ class _HomeScreenState extends State<HomeScreen> {
             final today = DateTime.now();
             final dayOfWeekMap = {1: 'Mo', 2: 'Tu', 3: 'We', 4: 'Th', 5: 'Fr', 6: 'Sa', 7: 'Su'};
             final todayString = dayOfWeekMap[today.weekday];
-
-            final todaysHabits = habits.where((habit) {
+/*
+            //final todaysHabits = habits.where((habit) {
+              final todaysHabits = habits.where((habit) {
+              if (habit.isSuspended) return false;
               switch (habit.frequency) {
                 case HabitFrequency.daily:
                   return true; // Always show daily habits
                 case HabitFrequency.weekly:
                   return true; // Show weekly habits every day
                 case HabitFrequency.custom:
+                  return true;
                   // Show if the custom rule's weekdays contain today's weekday string
-                  if (habit.rrule == null || habit.rrule!.weekdays.isEmpty) return false;
-                  return habit.rrule!.weekdays.contains(todayString);
+                  //if (habit.rrule == null || habit.rrule!.weekdays.isEmpty) return false;
+                  //return habit.rrule!.weekdays.contains(todayString);
                 default:
                   return false;
               }
             }).toList();
+*/
+final todaysHabits = habits.where((habit) {
+  if (habit.isSuspended) return false;
+
+  switch (habit.frequency) {
+    case HabitFrequency.daily:
+      return true;
+
+    case HabitFrequency.weekly:
+      return true;
+
+    case HabitFrequency.custom:
+      if (habit.rrule == null || habit.rrule!.weekdays.isEmpty) return false;
+      return habit.rrule!.weekdays.contains(todayString);
+
+    // ignore: unreachable_switch_default
+    default:
+      return false;
+  }
+}).toList();
 
             return CustomScrollView(
               slivers: [
@@ -591,10 +614,46 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-        trailing: Icon(
-          Icons.chevron_right_rounded,
-          color: Colors.white.withAlpha((0.3 * 255).round()),
-        ),
+        
+        //trailing: Icon(
+          //Icons.chevron_right_rounded,
+          //color: Colors.white.withAlpha((0.3 * 255).round()),
+        //),
+        trailing: PopupMenuButton<String>(
+  icon: Icon(Icons.more_vert, color: Colors.white.withAlpha((0.6 * 255).round())),
+  color: const Color(0xFF1A1F24),
+  onSelected: (value) async {
+    if (habit.id == null) return;
+
+    if (value == 'suspend') {
+      await _habitService.updateHabit(habit.id!, {'isSuspended': true});
+    } else if (value == 'unsuspend') {
+      await _habitService.updateHabit(habit.id!, {'isSuspended': false});
+    }
+    setState(() {});
+  },
+  itemBuilder: (context) => [
+    PopupMenuItem(
+      value: habit.isSuspended ? 'unsuspend' : 'suspend',
+      child: Row(
+        children: [
+          Icon(
+            habit.isSuspended ? Icons.play_arrow : Icons.pause,
+            color: Colors.white70,
+            size: 20,
+          ),
+          const SizedBox(width: 12),
+          Text(
+            habit.isSuspended ? 'Resume Habit' : 'Suspend Habit',
+            style: const TextStyle(color: Colors.white70),
+          ),
+        ],
+      ),
+    ),
+  ],
+),
+
+
         onTap: () {
           // Navigate to edit habit screen
         },

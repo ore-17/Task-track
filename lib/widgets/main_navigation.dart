@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../pages/home_screen.dart';
 import '../pages/habits_screen.dart';
 import '../pages/settings_screen.dart';
-import '../pages/achievements_screen.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -17,7 +16,6 @@ class _MainNavigationState extends State<MainNavigation> {
   final List<Widget> _screens = [
     const HomeScreen(),
     const HabitsScreen(),
-    const AchievementsScreen(),
     const SettingsScreen(),
   ];
 
@@ -68,11 +66,6 @@ class _MainNavigationState extends State<MainNavigation> {
               icon: Icon(Icons.task_alt_rounded),
               activeIcon: Icon(Icons.task_alt_rounded),
               label: 'Habits',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.emoji_events_rounded),
-              activeIcon: Icon(Icons.emoji_events_rounded),
-              label: 'Achievements',
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.settings_rounded),

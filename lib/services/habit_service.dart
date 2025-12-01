@@ -63,6 +63,12 @@ class HabitService {
     }
   }
 
+
+Future<void> updateHabit(String habitId, Map<String, dynamic> data) async {
+  await _firestore.collection('habits').doc(habitId).update(data);
+}
+
+/*
   // Update an existing habit
   Future<void> updateHabit(HabitModel habit) async {
     // Debug log: method entry
@@ -80,7 +86,7 @@ class HabitService {
       print('[HabitService] updateHabit error $e');
       rethrow;
     }
-  }
+  }*/
 
   // Delete a habit
   Future<void> deleteHabit(String habitId) async {

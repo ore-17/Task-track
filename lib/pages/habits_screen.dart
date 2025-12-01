@@ -4,102 +4,8 @@ import '../models/habit_model.dart';
 import '../services/habit_service.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../services/notification_service.dart';
-import '../services/calendar_service.dart';
 
-Future<RecurranceRule?> _selectRecurrance(BuildContext context) async {
-    final List<String> weekdays = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
-    int selectedWeeks = 1;
-    int selectedMonths = 0;
-    Set<String> checkedDays = {};
-    
-    final rrule = await showDialog<RecurranceRule>(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          actions: <Widget>[
-              TextButton(
-                onPressed: () => Navigator.pop(context, null),
-                child: const Text('Cancel'),
-              ),
-              TextButton(
-                onPressed: () {
-                Navigator.pop(
-                  context, 
-                  RecurranceRule(
-                    weekdays: checkedDays,
-                    weeks: selectedWeeks,
-                    months: selectedMonths,
-                  ),
-                );
-                },
-                child: const Text('OK')
-                ),
-            ],
-          title: const Text('Repeat Habit'),
-          content: StatefulBuilder(
-          builder: (BuildContext context, StateSetter setState) {
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Choose weekdays:'),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children:[
-                  ...weekdays.map((day){
-                    return FilterChip(
-                      label: Text(day),
-                      selected: checkedDays.contains(day),
-                      showCheckmark: true,
-                      labelPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      onSelected: (bool selected) {
-                        setState(() {
-                          if (selected) {
-                            checkedDays.add(day);
-                          } else {
-                            checkedDays.remove(day);
-                          }
-                        });
-                      });
-                  })
-                ]
 
-              ),
-              SizedBox(height: 24),
-              Text('Repeat every:'),
-              SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  DropdownMenu<int>(
-                    label: Text('Months'),
-                    initialSelection: selectedMonths,
-                    dropdownMenuEntries: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
-                      .map((monthNum) => DropdownMenuEntry(value: monthNum, label: '$monthNum'))
-                      .toList(),
-                      onSelected: (value) => setState(() => selectedMonths = value!),
-                  ),
-                  SizedBox(width: 56),
-                  DropdownMenu<int>(
-                    label: Text('Weeks'),
-                    initialSelection: selectedWeeks,
-                    dropdownMenuEntries: [0, 1, 2, 3, 4]
-                      .map((weekNum) => DropdownMenuEntry(value: weekNum, label: '$weekNum'))
-                      .toList(),
-                      onSelected: (value) => setState(() => selectedWeeks = value!),
-                  )
-                ]
-              )
-            ]
-          );
-          }
-        )
-        );
-      }
-      );
-
-      return rrule;
-}
 
 class HabitsScreen extends StatefulWidget {
   const HabitsScreen({super.key});
@@ -111,6 +17,7 @@ class HabitsScreen extends StatefulWidget {
 class _HabitsScreenState extends State<HabitsScreen> {
   final HabitService _habitService = HabitService();
   final NotificationService _notificationService = NotificationService();
+
 
   @override
   Widget build(BuildContext context) {
@@ -410,7 +317,8 @@ Widget _buildHabitCard(HabitModel habit) {
                   }
                 },
               );
-            }),
+            // ignore: unnecessary_to_list_in_spreads
+            }).toList(),
           TextButton.icon(
             onPressed: () async {
               final controller = TextEditingController();
@@ -440,6 +348,7 @@ Widget _buildHabitCard(HabitModel habit) {
                             habit.id != null) {
                           await _habitService.addSubtask(
                               habit.id!, controller.text.trim());
+                          // ignore: use_build_context_synchronously
                           if (context.mounted) Navigator.pop(context);
                           setState(() {});
                         }
@@ -459,14 +368,48 @@ Widget _buildHabitCard(HabitModel habit) {
               style: TextStyle(color: Color(0xFF6C8EFF)),
             ),
           ),
-          SwitchListTile(
+  SwitchListTile(
   contentPadding: EdgeInsets.zero,
   title: const Text(
     'Daily Reminder',
     style: TextStyle(color: Colors.white70, fontSize: 14),
   ),
   value: habit.hasReminder ?? false,
-  activeThumbColor: const Color(0xFF6C8EFF),
+  activeColor: const Color(0xFF6C8EFF),
+  onChanged: (value) async {
+    if (habit.id == null) return;
+
+    if (value) {
+      await _notificationService.scheduleDailyReminder(
+        habit.id!,
+        habit.name,
+        'Don’t forget to complete your habit today!',
+        hour: 8,
+        minute: 0,
+      );
+    } else {
+      await _notificationService.cancelReminder(habit.id!);
+    }
+
+    await _habitService.updateHabit(
+      habit.id!,
+      {'hasReminder': value},
+    );
+
+    setState(() {});
+  },
+),
+
+  
+  /*        SwitchListTile(
+  contentPadding: EdgeInsets.zero,
+  title: const Text(
+    'Daily Reminder',
+    style: TextStyle(color: Colors.white70, fontSize: 14),
+  ),
+  value: habit.hasReminder ?? false,
+  // ignore: deprecated_member_use
+  activeColor: const Color(0xFF6C8EFF),
   onChanged: (value) async {
     if (habit.id != null) {
       if (value) {
@@ -483,14 +426,14 @@ Widget _buildHabitCard(HabitModel habit) {
       await _notificationService.cancelReminder(habit.id!);
       }
 
-      setState(() {
+      /*setState(() {
     final updatedHabit = habit.copyWith(hasReminder: value);
     _habitService.updateHabit(updatedHabit);
-    });
+    });*/
 
     }
   },
-),
+),*/
 
         ],
       ),
@@ -532,15 +475,6 @@ Widget _buildHabitCard(HabitModel habit) {
             );
             if (confirm == true && habit.id != null) {
               await _habitService.deleteHabit(habit.id!);
-
-              calendarHabitController.removeWhere((event) {
-                final data = event.event;
-                if (data is Map<String, dynamic>) {
-                  return data['habitId'] == habit.id;
-                }
-                return false;
-              });
-
               if (!mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -591,11 +525,7 @@ Widget _buildHabitCard(HabitModel habit) {
   void _showHabitDialog(BuildContext context, HabitModel? existingHabit) {
     final nameController = TextEditingController(text: existingHabit?.name ?? '');
     HabitFrequency selectedFrequency = existingHabit?.frequency ?? HabitFrequency.daily;
-    // This is now handled by habitRecurrence
-    // List<int> selectedCustomDays = List.from(existingHabit?.customDays ?? []);
-    DateTime? selectedDate = existingHabit?.startDate; 
-    TimeOfDay? selectedTime = existingHabit?.dueTime; 
-    RecurranceRule? habitRecurrence = existingHabit?.rrule;
+    List<int> selectedCustomDays = List.from(existingHabit?.customDays ?? []);
 
     showDialog(
       context: context,
@@ -659,78 +589,59 @@ Widget _buildHabitCard(HabitModel habit) {
                   'Custom',
                   HabitFrequency.custom,
                   selectedFrequency,
-                  () async {
-                    // Directly open the recurrence selector
-                    final rule = await _selectRecurrance(context);
-                    if (rule != null) {
-                      setDialogState(() {
-                        habitRecurrence = rule;
-                        selectedFrequency = HabitFrequency.custom;
-                      });
-                    }
-                  },
+                  () => setDialogState(() => selectedFrequency = HabitFrequency.custom),
                 ),
-                // Custom Days Selector is now replaced by the recurrence dialog
-                if (selectedFrequency == HabitFrequency.custom && habitRecurrence != null) ...[
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12, left: 16, right: 16),
-                    child: Text(
-                      _getRecurrenceSummary(habitRecurrence!),
-                      style: TextStyle(
-                        color: Colors.white.withAlpha((0.7 * 255).round()),
-                        fontSize: 14,
-                      ),
-                    ),
+                // Custom Days Selector
+                if (selectedFrequency == HabitFrequency.custom) ...[
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Select Days',
+                    style: TextStyle(color: Colors.white70, fontSize: 14),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'
+                    ].asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final day = entry.value;
+                      final isSelected = selectedCustomDays.contains(index);
+                      return GestureDetector(
+                        onTap: () {
+                          setDialogState(() {
+                            if (isSelected) {
+                              selectedCustomDays.remove(index);
+                            } else {
+                              selectedCustomDays.add(index);
+                            }
+                          });
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          decoration: BoxDecoration(
+                              color: isSelected
+                                ? const Color(0xFF6C8EFF).withAlpha((0.3 * 255).round())
+                                : Colors.white.withAlpha((0.1 * 255).round()),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: isSelected
+                                  ? const Color(0xFF6C8EFF)
+                                  : Colors.white.withAlpha((0.3 * 255).round()),
+                            ),
+                          ),
+                              child: Text(
+                              day,
+                              style: TextStyle(
+                                color: isSelected ? Colors.white : Colors.white.withAlpha((0.6 * 255).round()),
+                                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                              ),
+                            ),
+                        ),
+                      );
+                    }).toList(),
                   ),
                 ],
-                const SizedBox(height: 16),
-
-
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6C8EFF),
-                ),
-                onPressed: () async {
-                  final pickedDate = await showDatePicker(
-                    context: context,
-                    initialDate: selectedDate ?? DateTime.now(),
-                    firstDate: DateTime(2025),
-                    lastDate: DateTime(2200),
-                  );
-                  if (pickedDate != null) {
-                    setDialogState(() => selectedDate = pickedDate);
-                  }
-                },
-                child: Text(
-                  selectedDate != null
-                      ? 'Complete By: ${selectedDate!.month}/${selectedDate!.day}/${selectedDate!.year}'
-                      : 'Select Complete-by Date',
-                ),
-              ),
-              const SizedBox(height: 8),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6C8EFF),
-                ),
-                onPressed: () async {
-                  final pickedTime = await showTimePicker(
-                    context: context,
-                    initialTime: selectedTime ?? TimeOfDay.now(),
-                  );
-                  if (pickedTime != null) {
-                    setDialogState(() => selectedTime = pickedTime);
-                  }
-                },
-                child: Text(
-                  selectedTime != null
-                      ? 'Complete By Time: ${selectedTime!.format(context)}'
-                      : 'Select Complete-by Time',
-                ),
-              ),
-
-              // This button is now redundant and has been removed.
-              // const SizedBox(height: 16),
-              // ElevatedButton( ... child: const Text('Set Recurrence'), ),
               ],
             ),
           ),
@@ -752,53 +663,37 @@ Widget _buildHabitCard(HabitModel habit) {
                   return;
                 }
 
-                // This validation is now handled by the recurrence dialog logic
-                // if (selectedFrequency == HabitFrequency.custom && selectedCustomDays.isEmpty) { ... }
+                if (selectedFrequency == HabitFrequency.custom && selectedCustomDays.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Please select at least one day'),
+                      backgroundColor: Colors.redAccent,
+                    ),
+                  );
+                  return;
+                }
 
                 final habit = HabitModel(
                   id: existingHabit?.id,
                   name: name,
                   frequency: selectedFrequency,
-                  // customDays is no longer needed as rrule handles this
-                  customDays: [],
+                  customDays: selectedCustomDays,
                   streak: existingHabit?.streak ?? 0,
                   createdAt: existingHabit?.createdAt ?? DateTime.now(),
                   userId: _habitService.userId,
                   completedDates: existingHabit?.completedDates ?? [],
-                  startDate: selectedDate,
-                  endDate: selectedDate?.add(Duration(hours: 1)),
-                  dueTime: selectedTime,
-                  rrule: habitRecurrence,
                 );
 
-                String? habitId;
-
                 if (existingHabit == null) {
-                  habitId = await _habitService.createHabit(habit);
+                  await _habitService.createHabit(habit);
                 } else {
-                  await _habitService.updateHabit(habit);
-                  habitId = habit.id;
+                 await _habitService.updateHabit(
+                habit.id!,
+                habit.toMap(),
+);
+
+                 //await _habitService.updateHabit(habit);
                 }
-
-                if (habitId != null) {
-                  if (existingHabit != null) {
-                    calendarHabitController.removeWhere((event) {
-                      final data = event.event;
-                      return data is Map<String, dynamic> && data['habitId'] == habitId;
-                    });
-                  }
-
-                  final events = populateHabitOnCalendar(
-                    habitID: habitId,
-                    tempDate: habit.startDate ?? DateTime.now(),
-                    specifiedTime: habit.dueTime ?? TimeOfDay(hour: 8, minute: 0),
-                    rrule: habit.rrule,
-                    calendarHabitTitle: habit.name,
-                  );
-
-                  calendarHabitController.addAll(events);
-                }
-
 
                 if (!mounted) return;
                 Navigator.of(this.context).pop();
@@ -818,7 +713,8 @@ Widget _buildHabitCard(HabitModel habit) {
             ),
           ],
         ),
-      ));
+      ),
+    );
   }
 
   Widget _buildFrequencyOption(
@@ -865,26 +761,6 @@ Widget _buildHabitCard(HabitModel habit) {
     );
   }
 
-  String _getRecurrenceSummary(RecurranceRule rule) {
-    String summary = 'Repeats';
-
-    if (rule.weekdays.isNotEmpty) {
-      summary += ' on ${rule.weekdays.join(', ')}';
-    }
-
-    if (rule.months > 0) {
-      summary += ' every ${rule.months} month(s)';
-    }
-
-    if (rule.weeks > 0) {
-      if (rule.months > 0) summary += ' and';
-      summary += ' every ${rule.weeks} week(s)';
-    }
-
-    if (summary == 'Repeats') return 'Custom recurrence set.';
-    return summary;
-  }
-
   String _getFrequencyText(HabitFrequency frequency) {
     switch (frequency) {
       case HabitFrequency.daily:
@@ -896,3 +772,4 @@ Widget _buildHabitCard(HabitModel habit) {
     }
   }
 }
+

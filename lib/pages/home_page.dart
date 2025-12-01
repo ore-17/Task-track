@@ -240,7 +240,11 @@ class _HomePageState extends State<HomePage> {
                     );
                   }
 
-                  final docs = snapshot.data?.docs ?? [];
+                  //final docs = snapshot.data?.docs ?? [];
+                  final docs = (snapshot.data?.docs ?? []).where((doc) {
+                  final data = doc.data() as Map<String, dynamic>;
+                  return !(data['isSuspended'] ?? false);
+                  }).toList();
                   if (docs.isEmpty) {
                     return Center(
                       child: Column(
